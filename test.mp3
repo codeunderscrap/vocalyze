@@ -1,0 +1,1 @@
+{"error":{"message":"No available route for 'tts-1' under any configured provider. This model isn't served on the platform key — add a provider (BYOK) key for a provider that serves it (Account → Provider keys), or choose a model your saved keys cover.","type":"invalid_request_error","code":"byok_required"}}

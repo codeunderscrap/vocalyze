@@ -1,0 +1,21 @@
+export const groqSTT = async (audioBlob, languageCode) => {
+  const formData = new FormData();
+  formData.append('file', audioBlob, 'audio.wav');
+  formData.append('model', 'whisper-large-v3');
+  
+  if (languageCode) {
+    formData.append('language', languageCode.split('-')[0]); // e.g., 'kn' from 'kn-IN'
+  }
+  
+  const response = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`
+    },
+    body: formData
+  });
+  
+  if (!response.ok) throw new Error('Groq STT failed');
+  const data = await response.json();
+  return data.text;
+};
