@@ -1,16 +1,16 @@
-# React + Vite
+# Vocalyze
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A real-time, AI-powered live voice translation web app built with React, Vite, and modern SaaS aesthetics.
 
-Currently, two official plugins are available:
+## Features
+- Real-time speech-to-text using **Groq Whisper-large-v3**.
+- High accuracy Indic language translation using **Bharat Router (gpt-oss-120b)**.
+- Native Text-to-Speech playback for translated audio.
+- Installable PWA for Windows, iOS, and Android.
+- Mobile-first, glassmorphism UI.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Setup
+1. Clone the repository
+2. Run `npm install`
+3. Add a `.env` file with `VITE_GROQ_API_KEY` and `VITE_BHARAT_ROUTER_API_KEY`
+4. Run `npm run dev`
