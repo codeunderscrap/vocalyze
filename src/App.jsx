@@ -16,6 +16,7 @@ function App() {
   const [targetLang, setTargetLang] = useState('en-IN')
   const [isRecording, setIsRecording] = useState(false)
   const [transcript, setTranscript] = useState('')
+  const [transcriptPronunciation, setTranscriptPronunciation] = useState('')
   const [translation, setTranslation] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [autoPlayAudio, setAutoPlayAudio] = useState(true)
@@ -60,6 +61,7 @@ function App() {
       mediaRecorder.current.start()
       setIsRecording(true)
       setTranscript('')
+      setTranscriptPronunciation('')
       setTranslation('')
     } catch (err) {
       console.error('Error accessing microphone:', err)
@@ -100,11 +102,17 @@ function App() {
       const targetLabel = LANGUAGES.find(l => l.code === targetLang)?.label || targetLang
       
       const translatedData = await bharatTranslate(transcribedText, sourceLabel, targetLabel)
-      setTranslation(translatedData)
+      
+      const finalTranslation = typeof translatedData === 'string' ? translatedData : (translatedData.translation || translatedData.text || '')
+      setTranslation(finalTranslation)
+      
+      if (translatedData.transcript_pronunciation) {
+        setTranscriptPronunciation(translatedData.transcript_pronunciation)
+      }
 
       if (autoPlayAudio && 'speechSynthesis' in window) {
         const playSpeech = () => {
-          const utterance = new SpeechSynthesisUtterance(translatedData.text)
+          const utterance = new SpeechSynthesisUtterance(finalTranslation)
           utterance.lang = targetLang
           
           const voices = window.speechSynthesis.getVoices()
@@ -176,23 +184,23 @@ function App() {
           <div className="message-bubble">
             <span className="message-label">Transcript</span>
             <div className="message-content">
-              {transcript || <span style={{opacity: 0.5}}>Waiting for speech...</span>}
+              {transcript ? (
+                <>
+                  <div>{transcript}</div>
+                  {transcriptPronunciation && (
+                    <div className="pronunciation">{transcriptPronunciation}</div>
+                  )}
+                </>
+              ) : (
+                <span style={{opacity: 0.5}}>Waiting for speech...</span>
+              )}
             </div>
           </div>
           
           <div className="message-bubble">
             <span className="message-label">Translation</span>
             <div className="message-content highlight">
-              {translation && translation.text ? (
-                <>
-                  <div>{translation.text}</div>
-                  {translation.pronunciation && (
-                    <div className="pronunciation">{translation.pronunciation}</div>
-                  )}
-                </>
-              ) : (
-                <span style={{opacity: 0.5}}>{typeof translation === 'string' ? translation : 'Translation will appear here...'}</span>
-              )}
+              {translation || <span style={{opacity: 0.5}}>Translation will appear here...</span>}
             </div>
           </div>
         </div>

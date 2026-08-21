@@ -10,7 +10,7 @@ export const bharatTranslate = async (text, sourceLang, targetLang) => {
       messages: [
         {
           role: 'system',
-          content: `You are an expert translator. Translate the user's text from ${sourceLang} to ${targetLang}. Return your response strictly as a JSON object with two keys: "text" (the translated text in the native script) and "pronunciation" (the phonetic English/Hinglish pronunciation of the translated text). Output NOTHING else, just the JSON.`
+          content: `You are an expert translator. The user has provided a text in ${sourceLang}. Translate it to ${targetLang}. Return your response strictly as a JSON object with two keys: "translation" (the translated text in the native script of ${targetLang}) and "transcript_pronunciation" (the phonetic English/Hinglish pronunciation of the ORIGINAL ${sourceLang} text). Output NOTHING else, just the JSON.`
         },
         {
           role: 'user',
@@ -31,6 +31,6 @@ export const bharatTranslate = async (text, sourceLang, targetLang) => {
     const cleanJson = result.replace(/```json/gi, '').replace(/```/g, '').trim();
     return JSON.parse(cleanJson);
   } catch (e) {
-    return { text: result, pronunciation: '' };
+    return { translation: result, transcript_pronunciation: '' };
   }
 };
