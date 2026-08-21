@@ -188,7 +188,9 @@ function App() {
                 <>
                   <div>{transcript}</div>
                   {transcriptPronunciation && (
-                    <div className="pronunciation">{transcriptPronunciation}</div>
+                    <div className="pronunciation">
+                      {typeof transcriptPronunciation === 'string' ? transcriptPronunciation : JSON.stringify(transcriptPronunciation)}
+                    </div>
                   )}
                 </>
               ) : (
