@@ -34,7 +34,15 @@ function App() {
         window.speechSynthesis.getVoices();
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          channelCount: 1,
+          sampleRate: 16000,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        } 
+      })
       mediaRecorder.current = new MediaRecorder(stream)
       
       mediaRecorder.current.ondataavailable = (event) => {
@@ -91,12 +99,12 @@ function App() {
       const sourceLabel = LANGUAGES.find(l => l.code === sourceLang)?.label || sourceLang
       const targetLabel = LANGUAGES.find(l => l.code === targetLang)?.label || targetLang
       
-      const translatedText = await bharatTranslate(transcribedText, sourceLabel, targetLabel)
-      setTranslation(translatedText)
+      const translatedData = await bharatTranslate(transcribedText, sourceLabel, targetLabel)
+      setTranslation(translatedData)
 
       if (autoPlayAudio && 'speechSynthesis' in window) {
         const playSpeech = () => {
-          const utterance = new SpeechSynthesisUtterance(translatedText)
+          const utterance = new SpeechSynthesisUtterance(translatedData.text)
           utterance.lang = targetLang
           
           const voices = window.speechSynthesis.getVoices()
@@ -120,7 +128,7 @@ function App() {
     } catch (error) {
       console.error('Pipeline error:', error)
       setTranscript('Error processing audio.')
-      setTranslation('Please check your network or API keys.')
+      setTranslation(`Error: ${error.message}`)
     } finally {
       setIsProcessing(false)
     }
@@ -175,7 +183,16 @@ function App() {
           <div className="message-bubble">
             <span className="message-label">Translation</span>
             <div className="message-content highlight">
-              {translation || <span style={{opacity: 0.5}}>Translation will appear here...</span>}
+              {translation && translation.text ? (
+                <>
+                  <div>{translation.text}</div>
+                  {translation.pronunciation && (
+                    <div className="pronunciation">{translation.pronunciation}</div>
+                  )}
+                </>
+              ) : (
+                <span style={{opacity: 0.5}}>{typeof translation === 'string' ? translation : 'Translation will appear here...'}</span>
+              )}
             </div>
           </div>
         </div>

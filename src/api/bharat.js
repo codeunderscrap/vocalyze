@@ -10,7 +10,7 @@ export const bharatTranslate = async (text, sourceLang, targetLang) => {
       messages: [
         {
           role: 'system',
-          content: `You are an expert translator. Translate the user's text from ${sourceLang} to ${targetLang}. Output ONLY the translated text, with no extra conversation.`
+          content: `You are an expert translator. Translate the user's text from ${sourceLang} to ${targetLang}. Return your response strictly as a JSON object with two keys: "text" (the translated text in the native script) and "pronunciation" (the phonetic English/Hinglish pronunciation of the translated text). Output NOTHING else, just the JSON.`
         },
         {
           role: 'user',
@@ -20,7 +20,17 @@ export const bharatTranslate = async (text, sourceLang, targetLang) => {
     })
   });
   
-  if (!response.ok) throw new Error('Bharat Router Translation failed');
+  if (!response.ok) {
+    throw new Error(`Bharat Router Translation failed with status ${response.status}`);
+  }
+
   const data = await response.json();
-  return data.choices[0].message.content.trim();
+  const result = data.choices[0].message.content;
+  
+  try {
+    const cleanJson = result.replace(/```json/gi, '').replace(/```/g, '').trim();
+    return JSON.parse(cleanJson);
+  } catch (e) {
+    return { text: result, pronunciation: '' };
+  }
 };

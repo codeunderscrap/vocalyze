@@ -7,6 +7,9 @@ export const groqSTT = async (audioBlob, languageCode) => {
     formData.append('language', languageCode.split('-')[0]); // e.g., 'kn' from 'kn-IN'
   }
   
+  formData.append('temperature', '0'); // Force deterministic output
+  formData.append('response_format', 'json');
+  
   const response = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
     method: 'POST',
     headers: {
