@@ -1,10 +1,20 @@
-export const groqSTT = async (audioBlob, languageCode) => {
+export const groqSTT = async (audioBlob, languageCode, history = []) => {
   const formData = new FormData();
   formData.append('file', audioBlob, 'audio.wav');
   formData.append('model', 'whisper-large-v3');
   
   if (languageCode) {
     formData.append('language', languageCode.split('-')[0]); // e.g., 'kn' from 'kn-IN'
+  }
+  
+  if (history && history.length > 0) {
+    const recentContext = history
+      .filter(msg => msg.role === 'user')
+      .map(msg => msg.content)
+      .join('. ');
+    if (recentContext) {
+      formData.append('prompt', recentContext.slice(-200));
+    }
   }
   
   formData.append('temperature', '0'); // Force deterministic output

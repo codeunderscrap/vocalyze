@@ -92,7 +92,7 @@ function App() {
     setIsProcessing(true)
     try {
       setTranscript('Analyzing audio...')
-      const transcribedText = await groqSTT(blob, sourceLang)
+      const transcribedText = await groqSTT(blob, sourceLang, conversationHistory)
       setTranscript(transcribedText)
       
       if (!transcribedText || transcribedText.trim() === '') {

@@ -15,9 +15,13 @@ CRITICAL INSTRUCTIONS:
 2. Evaluate the sentence IN RELATION to the provided conversation history to understand the correct pronouns, subject, and topic.
 3. Formulate the most accurate translation based on INTENT and MEANING, strictly avoiding robotic, literal word-for-word translations.
 
-Return your response strictly as a JSON object with two keys:
+Return your response strictly as a JSON object with the following keys:
+- "cultural_analysis": Identify any slang, idioms, or cultural context.
+- "draft_translation": Create a literal initial translation.
+- "critique": Evaluate why the draft sounds unnatural or misses the context.
 - "translation": the final context-aware translated text in the native script of ${targetLang}.
 - "transcript_pronunciation": the phonetic English/Hinglish pronunciation of the ORIGINAL ${sourceLang} text just spoken.
+
 Output NOTHING else, just the JSON.`;
 
   const response = await fetch('https://api.bharatrouter.com/v1/chat/completions', {
