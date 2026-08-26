@@ -20,6 +20,9 @@ function App() {
   const [translation, setTranslation] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [autoPlayAudio, setAutoPlayAudio] = useState(true)
+  const [conversationHistory, setConversationHistory] = useState([])
+  
+  const clearHistory = () => setConversationHistory([])
   
   const mediaRecorder = useRef(null)
   const audioChunks = useRef([])
@@ -101,7 +104,7 @@ function App() {
       const sourceLabel = LANGUAGES.find(l => l.code === sourceLang)?.label || sourceLang
       const targetLabel = LANGUAGES.find(l => l.code === targetLang)?.label || targetLang
       
-      const translatedData = await bharatTranslate(transcribedText, sourceLabel, targetLabel)
+      const translatedData = await bharatTranslate(transcribedText, sourceLabel, targetLabel, conversationHistory)
       
       const finalTranslation = typeof translatedData === 'string' ? translatedData : (translatedData.translation || translatedData.text || '')
       setTranslation(finalTranslation)
@@ -109,6 +112,13 @@ function App() {
       if (translatedData.transcript_pronunciation) {
         setTranscriptPronunciation(translatedData.transcript_pronunciation)
       }
+
+      // Keep only the last 10 exchanges for context memory
+      setConversationHistory(prev => [
+        ...prev,
+        { role: 'user', content: transcribedText },
+        { role: 'assistant', content: finalTranslation }
+      ].slice(-10))
 
       if (autoPlayAudio && 'speechSynthesis' in window) {
         const playSpeech = () => {
@@ -237,6 +247,24 @@ function App() {
             Auto-play Voice
           </label>
         </div>
+
+        {conversationHistory.length > 0 && (
+          <button 
+            onClick={clearHistory}
+            style={{
+              marginTop: '1rem',
+              background: 'transparent',
+              border: '1px solid rgba(255,255,255,0.1)',
+              color: 'var(--text-muted)',
+              padding: '0.4rem 0.8rem',
+              borderRadius: '8px',
+              fontSize: '0.8rem',
+              cursor: 'pointer'
+            }}
+          >
+            Clear Context Memory
+          </button>
+        )}
       </div>
     </>
   )
